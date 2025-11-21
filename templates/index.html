@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agricultural Drone Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">&#9992;</span>
+                <h1>AI Agricultural Drone System</h1>
+            </div>
+            <div class="header-info">
+                <span id="current-time"></span>
+                <span class="status-badge" id="system-status">System Ready</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel - Drone Control -->
+            <section class="panel drone-panel">
+                <h2>Drone Control</h2>
+
+                <div class="status-card">
+                    <h3>Drone Status</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="label">State:</span>
+                            <span class="value" id="drone-state">Idle</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">Battery:</span>
+                            <span class="value" id="battery-level">100%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">Altitude:</span>
+                            <span class="value" id="altitude">0m</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">Speed:</span>
+                            <span class="value" id="speed">0 m/s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <h3>Flight Controls</h3>
+                    <div class="button-grid">
+                        <button class="btn btn-arm" onclick="armDrone()">ARM</button>
+                        <button class="btn btn-takeoff" onclick="takeoff()">TAKEOFF</button>
+                        <button class="btn btn-land" onclick="land()">LAND</button>
+                        <button class="btn btn-rth" onclick="returnHome()">RTH</button>
+                    </div>
+                </div>
+
+                <div class="position-card">
+                    <h3>GPS Position</h3>
+                    <div class="position-display">
+                        <div><span class="label">Lat:</span> <span id="lat">17.3850</span></div>
+                        <div><span class="label">Lon:</span> <span id="lon">78.4867</span></div>
+                        <div><span class="label">Heading:</span> <span id="heading">0&deg;</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Panel - Map & Mission -->
+            <section class="panel mission-panel">
+                <h2>Mission Control</h2>
+
+                <div class="mission-controls">
+                    <button class="btn btn-primary" onclick="createMission()">Create Mission</button>
+                    <button class="btn btn-success" onclick="startMission()">Start Mission</button>
+                    <button class="btn btn-danger" onclick="abortMission()">Abort</button>
+                    <button class="btn btn-demo" onclick="runDemo()">Run Demo</button>
+                </div>
+
+                <div class="progress-section">
+                    <h3>Mission Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <span class="progress-text" id="progress-text">0%</span>
+                </div>
+
+                <div class="map-container" id="map">
+                    <div class="map-placeholder">
+                        <div class="map-grid">
+                            <div class="drone-icon" id="drone-marker">&#9992;</div>
+                            <div class="waypoints" id="waypoints"></div>
+                        </div>
+                        <div class="map-info">
+                            <p>Field Survey Area</p>
+                            <p id="waypoint-count">Waypoints: 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mission-stats">
+                    <div class="stat-item">
+                        <span class="stat-value" id="images-captured">0</span>
+                        <span class="stat-label">Images</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="area-covered">0</span>
+                        <span class="stat-label">Hectares</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="flight-time">0:00</span>
+                        <span class="stat-label">Flight Time</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel - Analysis -->
+            <section class="panel analysis-panel">
+                <h2>Crop Analysis</h2>
+
+                <div class="analysis-card ndvi-card">
+                    <h3>NDVI Analysis</h3>
+                    <div class="ndvi-display">
+                        <div class="ndvi-gauge">
+                            <div class="gauge-fill" id="ndvi-gauge"></div>
+                            <span class="gauge-value" id="ndvi-value">0.00</span>
+                        </div>
+                        <div class="ndvi-legend">
+                            <div class="legend-item"><span class="color critical"></span>Critical</div>
+                            <div class="legend-item"><span class="color poor"></span>Poor</div>
+                            <div class="legend-item"><span class="color moderate"></span>Moderate</div>
+                            <div class="legend-item"><span class="color good"></span>Good</div>
+                            <div class="legend-item"><span class="color excellent"></span>Excellent</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-card health-card">
+                    <h3>Plant Health Status</h3>
+                    <div class="health-status" id="health-status">
+                        <span class="health-indicator good"></span>
+                        <span class="health-text">Good</span>
+                    </div>
+                    <div class="health-percentage">
+                        <span id="health-percent">85%</span> Healthy Vegetation
+                    </div>
+                </div>
+
+                <div class="analysis-card ai-card">
+                    <h3>AI Detection</h3>
+                    <div class="detection-results" id="detection-results">
+                        <p class="no-data">Run analysis to see results</p>
+                    </div>
+                </div>
+
+                <div class="analysis-card recommendations-card">
+                    <h3>Recommendations</h3>
+                    <ul class="recommendations-list" id="recommendations">
+                        <li>Create and run a mission to get recommendations</li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-analyze" onclick="analyzeImage()">Analyze Sample Image</button>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <span>AI-Powered Agricultural Drone System v1.0</span>
+                <span>Precision Agriculture Solution</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Log Modal -->
+    <div class="modal" id="log-modal">
+        <div class="modal-content">
+            <h3>Flight Log</h3>
+            <div class="log-content" id="log-content"></div>
+            <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
